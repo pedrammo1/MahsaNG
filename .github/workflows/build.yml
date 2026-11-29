@@ -16,16 +16,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
 
       - name: Download latest AndroidLibXrayLite (Xray-core)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          RELEASE_JSON=$(curl -fsSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest)
+          RELEASE_JSON=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest)
           XRAY_LIB_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
           AAR_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name=="libv2ray.aar") | .browser_download_url')
           echo "Downloading libv2ray.aar ($XRAY_LIB_TAG) from $AAR_URL"
