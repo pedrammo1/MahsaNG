@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId 'com.mahsang.m3'
-        minSdkVersion 21
+        minSdkVersion 24
         targetSdkVersion Integer.parseInt("$targetSdkVer")
         multiDexEnabled true
         versionCode propVersionCode
