@@ -12,7 +12,7 @@ class ScSwitchActivity : BaseActivity() {
 
         setContentView(R.layout.activity_none)
 
-        if (V2RayServiceManager.v2rayPoint.isRunning) {
+        if (V2RayServiceManager.isRunning()) {
             Utils.stopVService(this)
         } else {
             Utils.startVServiceFromToggle(this)

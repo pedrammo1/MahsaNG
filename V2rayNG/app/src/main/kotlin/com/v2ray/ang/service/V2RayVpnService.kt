@@ -150,43 +150,25 @@ class V2RayVpnService : VpnService(), ServiceControl {
         builder.setSession(V2RayServiceManager.currentConfig?.remarks.orEmpty())
 
 
-        // -------------- GFW knocker --------------------------------
-        if (settingsStorage?.decodeBool(AppConfig.PREF_PER_APP_PROXY) == true) {
-            val bypassApps = settingsStorage?.decodeBool(AppConfig.PREF_BYPASS_APPS) ?: false
-            if (bypassApps) {
-                println("Disallow mode")
-                builder.addDisallowedApplication(BuildConfig.APPLICATION_ID)
-            } else {
-                println("allow mode")
-                builder.addAllowedApplication(BuildConfig.APPLICATION_ID)
-            }
-        } else{
-            println("Disallow mode when per-app is off")
-            builder.addDisallowedApplication(BuildConfig.APPLICATION_ID)
-        }
-        println("bypass -->" + BuildConfig.APPLICATION_ID)
-
-        // -----------------------------------------------------------
-
-
-
         if (settingsStorage?.decodeBool(AppConfig.PREF_PER_APP_PROXY) == true) {
             val apps = settingsStorage?.decodeStringSet(AppConfig.PREF_PER_APP_PROXY_SET)
             val bypassApps = settingsStorage?.decodeBool(AppConfig.PREF_BYPASS_APPS) ?: false
-
+            if (bypassApps || apps.isNullOrEmpty()) {
+                builder.addDisallowedApplication(BuildConfig.APPLICATION_ID)
+            }
             apps?.forEach {
-                // ---- GFW knocker --------------
-                println("bypass -->" + it)
-                // -------------------------------
+                if (it == BuildConfig.APPLICATION_ID) return@forEach
                 try {
                     if (bypassApps)
                         builder.addDisallowedApplication(it)
                     else
                         builder.addAllowedApplication(it)
                 } catch (e: PackageManager.NameNotFoundException) {
-                    //Logger.d(e)
+                    // ignore uninstalled package
                 }
             }
+        } else {
+            builder.addDisallowedApplication(BuildConfig.APPLICATION_ID)
         }
 
         // Close the old interface since the parameters have been changed.

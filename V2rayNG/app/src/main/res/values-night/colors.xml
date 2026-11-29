@@ -1,6 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorAccent">#12976F</color>
-    <color name="colorBg">#252525</color>
-    <color name="colorText">#CCCCCC</color>
+    <!-- Material 3 Dark Color Tokens (Emerald / Teal) -->
+    <color name="md_theme_primary">#4FD8C6</color>
+    <color name="md_theme_onPrimary">#003731</color>
+    <color name="md_theme_primaryContainer">#005048</color>
+    <color name="md_theme_onPrimaryContainer">#74F8E5</color>
+    <color name="md_theme_secondary">#B1CCC6</color>
+    <color name="md_theme_onSecondary">#1C3530</color>
+    <color name="md_theme_secondaryContainer">#324B47</color>
+    <color name="md_theme_onSecondaryContainer">#CCE8E2</color>
+    <color name="md_theme_tertiary">#ADCBE6</color>
+    <color name="md_theme_onTertiary">#143349</color>
+    <color name="md_theme_tertiaryContainer">#2D4A61</color>
+    <color name="md_theme_onTertiaryContainer">#CBE6FF</color>
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_surface">#0E1513</color>
+    <color name="md_theme_onSurface">#DDE4E1</color>
+    <color name="md_theme_surfaceVariant">#3F4946</color>
+    <color name="md_theme_onSurfaceVariant">#BEC9C5</color>
+    <color name="md_theme_surfaceContainerLow">#161D1C</color>
+    <color name="md_theme_surfaceContainer">#1A211F</color>
+    <color name="md_theme_surfaceContainerHigh">#252B29</color>
+    <color name="md_theme_surfaceContainerHighest">#2F3634</color>
+    <color name="md_theme_outline">#899390</color>
+    <color name="md_theme_outlineVariant">#3F4946</color>
+
+    <color name="colorPing">#4FD8C6</color>
+    <color name="colorPingRed">#FFB4AB</color>
+    <color name="colorSubscription">#ADCBE6</color>
+    <color name="colorSelected">#4FD8C6</color>
+    <color name="colorUnselected">#3F4946</color>
+    <color name="colorConfigType">#4FD8C6</color>
+    <color name="fab_orange_dark">#4FD8C6</color>
+
+    <color name="colorPrimary">#4FD8C6</color>
+    <color name="colorPrimaryDark">#005048</color>
+    <color name="colorAccent">#4FD8C6</color>
+    <color name="colorBg">#0E1513</color>
+    <color name="colorText">#DDE4E1</color>
+    <color name="text_primary">#DDE4E1</color>
+
+    <color name="color_fab_active">#4FD8C6</color>
+    <color name="color_fab_inactive">#3F4946</color>
+    <color name="color_secondary">#BEC9C5</color>
 </resources>

@@ -1,0 +1,126 @@
+name: Auto-Update Xray Core & Release
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: 'Force build and publish a release even if Xray core version has not changed'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check upstream Xray-core and AndroidLibXrayLite releases
+        id: check
+        run: |
+          set -euo pipefail
+          LIB_JSON=$(curl -fsSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest)
+          XRAY_LIB_TAG=$(echo "$LIB_JSON" | jq -r '.tag_name')
+          AAR_URL=$(echo "$LIB_JSON" | jq -r '.assets[] | select(.name=="libv2ray.aar") | .browser_download_url')
+
+          XRAY_CORE_TAG=$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest | jq -r '.tag_name')
+          CURRENT_TAG=$(cat .xray-version 2>/dev/null | tr -d '[:space:]' || echo "none")
+
+          echo "xray_lib_tag=$XRAY_LIB_TAG" >> "$GITHUB_OUTPUT"
+          echo "xray_core_tag=$XRAY_CORE_TAG" >> "$GITHUB_OUTPUT"
+          echo "aar_url=$AAR_URL" >> "$GITHUB_OUTPUT"
+
+          if [ "$XRAY_LIB_TAG" = "$CURRENT_TAG" ] && [ "${{ inputs.force_release }}" != "true" ]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Xray core is already up to date ($CURRENT_TAG)."
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "New Xray core update detected: $CURRENT_TAG -> $XRAY_LIB_TAG (Xray-core $XRAY_CORE_TAG)"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.should_release == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Download latest libv2ray.aar and Geo assets
+        if: steps.check.outputs.should_release == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p V2rayNG/app/libs V2rayNG/app/src/main/assets
+          curl -fsSL -L -o V2rayNG/app/libs/libv2ray.aar "${{ steps.check.outputs.aar_url }}"
+          test -s V2rayNG/app/libs/libv2ray.aar
+          curl -fsSL -L -o V2rayNG/app/src/main/assets/geoip.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geoip.dat
+          curl -fsSL -L -o V2rayNG/app/src/main/assets/geosite.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
+
+      - name: Prepare signing keystore
+        if: steps.check.outputs.should_release == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+            echo "KEYSTORE_PATH=/tmp/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compute version and build release APKs
+        id: build
+        if: steps.check.outputs.should_release == 'true'
+        working-directory: V2rayNG
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          XRAY_LIB_TAG: ${{ steps.check.outputs.xray_lib_tag }}
+        run: |
+          set -euo pipefail
+          VERSION_CODE=$(date -u +%y%m%d)
+          VERSION_NAME="2.0.0-xray-${XRAY_LIB_TAG}"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          chmod +x gradlew
+          ./gradlew assembleProdRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME" --stacktrace
+
+      - name: Record updated Xray version
+        if: steps.check.outputs.should_release == 'true'
+        run: |
+          echo "${{ steps.check.outputs.xray_lib_tag }}" > .xray-version
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .xray-version
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Auto-update Xray core to ${{ steps.check.outputs.xray_lib_tag }}"
+            git push
+          fi
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.build.outputs.version_name }}
+          name: "MahsaNG Material 3 (${{ steps.check.outputs.xray_lib_tag }})"
+          body: |
+            ### MahsaNG Material 3 — Automated Xray Core Release
+            - **AndroidLibXrayLite**: `${{ steps.check.outputs.xray_lib_tag }}`
+            - **Upstream Xray-core**: `${{ steps.check.outputs.xray_core_tag }}`
+            - **UI**: Material 3 (Material You Dynamic Colors + Dark/Light Themes)
+            - **Geo Assets**: Updated `geoip.dat` & `geosite.dat` bundled
+
+            ### نسخه Material 3 مهسا ان‌جی — بیلد خودکار هسته Xray
+            - به‌روزرسانی خودکار هسته Xray به `${{ steps.check.outputs.xray_lib_tag }}` (`${{ steps.check.outputs.xray_core_tag }}`)
+            - رابط کاربری مدرن Material 3 با پشتیبانی از رنگ پویا (Material You) و حالت تاریک
+            - قابلیت بررسی و نصب آپدیت هسته و فایل‌های Geo مستقیماً از داخل برنامه
+          files: |
+            V2rayNG/app/build/outputs/apk/prod/release/*.apk

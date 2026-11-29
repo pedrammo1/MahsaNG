@@ -494,4 +494,28 @@
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
 
+    <string name="connection_test_ping">Ping</string>
+    <string name="update_available_banner">New Xray core update available — Tap to install</string>
+    <string name="nav_header_subtitle">Material 3 • Auto-Updating Xray Core</string>
+    <string name="title_core_update">Xray Core &amp; App Update</string>
+    <string name="core_update_current_title">Current Version</string>
+    <string name="core_update_app_version">App: v%1$s (%2$s)</string>
+    <string name="core_update_auto_check_title">Auto-check for Xray core updates</string>
+    <string name="core_update_auto_check_summary">Check GitHub Releases automatically for new Xray builds</string>
+    <string name="core_update_check_btn">Check for Updates</string>
+    <string name="core_update_install_btn">Download &amp; Install Update</string>
+    <string name="core_update_checking">Checking GitHub Releases…</string>
+    <string name="core_update_up_to_date">You are on the latest version (%1$s)</string>
+    <string name="core_update_found">Update available: %1$s</string>
+    <string name="core_update_check_failed">Update check failed. Connect VPN if GitHub is blocked.</string>
+    <string name="core_update_downloading">Downloading update… %1$d%%</string>
+    <string name="core_update_ready_install">Downloaded! Opening installer…</string>
+    <string name="core_update_download_failed">Download failed: %1$s</string>
+    <string name="core_update_no_apk">No compatible APK asset found in release</string>
+    <string name="core_update_geo_title">Routing Rules (GeoIP &amp; GeoSite)</string>
+    <string name="core_update_geo_summary">Update geoip.dat and geosite.dat without reinstalling the app</string>
+    <string name="core_update_geo_btn">Update Geo Assets</string>
+    <string name="core_update_geo_success">Geo assets updated successfully</string>
+    <string name="core_update_geo_failed">Geo update failed</string>
+
 </resources>

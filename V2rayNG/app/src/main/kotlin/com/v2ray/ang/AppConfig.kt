@@ -24,11 +24,12 @@ object AppConfig {
     const val PREF_REMOTE_DNS = "pref_remote_dns"
     const val PREF_DOMESTIC_DNS = "pref_domestic_dns"
     const val PREF_LOCAL_DNS_PORT = "pref_local_dns_port"
-    const val PREF_ALLOW_INSECURE = "true" //"pref_allow_insecure"  // GFW-knocker: just disable root CA check by default that cause many configs to fail
+    const val PREF_ALLOW_INSECURE = "true"
     const val PREF_SOCKS_PORT = "pref_socks_port"
     const val PREF_HTTP_PORT = "pref_http_port"
     const val PREF_LOGLEVEL = "pref_core_loglevel"
     const val PREF_LANGUAGE = "pref_language"
+    const val PREF_UI_MODE_NIGHT = "pref_ui_mode_night"
     const val PREF_PREFER_IPV6 = "pref_prefer_ipv6"
     const val PREF_ROUTING_DOMAIN_STRATEGY = "pref_routing_domain_strategy"
     const val PREF_ROUTING_MODE = "pref_routing_mode"
@@ -41,8 +42,17 @@ object AppConfig {
     const val PREF_CONFIRM_REMOVE = "pref_confirm_remove"
     const val PREF_START_SCAN_IMMEDIATE = "pref_start_scan_immediate"
 
+    // Auto-update preferences & GitHub repository
+    const val PREF_AUTO_UPDATE_CORE = "pref_auto_update_core"
+    const val PREF_LAST_UPDATE_CHECK = "pref_last_update_check"
+    const val GITHUB_REPO_OWNER = "pedrammo1"
+    const val GITHUB_REPO_NAME = "MahsaNG"
+    const val GITHUB_RELEASES_API = "https://api.github.com/repos/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME/releases/latest"
+
     const val HTTP_PROTOCOL: String = "http://"
     const val HTTPS_PROTOCOL: String = "https://"
+    const val PROTOCOL_HTTP: String = "http://"
+    const val PROTOCOL_HTTPS: String = "https://"
 
     const val BROADCAST_ACTION_SERVICE = "com.v2ray.ang.action.service"
     const val BROADCAST_ACTION_ACTIVITY = "com.v2ray.ang.action.activity"
@@ -58,12 +68,24 @@ object AppConfig {
     const val TAG_DIRECT = "direct"
     const val TAG_BLOCKED = "block"
 
+    const val WIREGUARD_LOCAL_ADDRESS_V4 = "172.16.0.2/32"
+    const val WIREGUARD_LOCAL_ADDRESS_V6 = "2606:4700:110:8a36:df92:102a:9602:fa18/128"
+    const val WIREGUARD_LOCAL_MTU = "1280"
+    const val WIREGUARD_keep_alive = "5"
+    const val WIREGUARD_wnoise = "quic"
+    const val WIREGUARD_wnoisecount = "15"
+    const val WIREGUARD_wnoisedelay = "1"
+    const val WIREGUARD_wpayloadsize = "5-10"
+
+    const val DelayTestUrl = "https://www.google.com/generate_204"
+    const val DelayTestUrl2 = "https://www.gstatic.com/generate_204"
+
     const val androidpackagenamelistUrl = "https://raw.githubusercontent.com/2dust/androidpackagenamelist/master/proxy.txt"
     const val v2rayCustomRoutingListUrl = "https://raw.githubusercontent.com/2dust/v2rayCustomRoutingList/master/"
-    const val v2rayNGIssues = "https://github.com/2dust/v2rayNG/issues"
+    const val v2rayNGIssues = "https://github.com/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME/issues"
     const val v2rayNGWikiMode = "https://github.com/2dust/v2rayNG/wiki/Mode"
     const val promotionUrl = "aHR0cHM6Ly85LjIzNDQ1Ni54eXovYWJjLmh0bWw="
-    const val geoUrl = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/";
+    const val geoUrl = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/"
 
     const val DNS_AGENT = "1.1.1.1"
     const val DNS_DIRECT = "223.5.5.5"

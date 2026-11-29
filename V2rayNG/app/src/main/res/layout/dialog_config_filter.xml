@@ -1,152 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="20dp">
+    android:paddingHorizontal="24dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="8dp">
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:fontFamily="sans-serif-medium"
-        android:text="@string/filter_dialog_title"
-        android:textColor="@color/colorText"
-        android:textSize="18sp" />
+        android:text="@string/title_sub_setting"
+        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <TextView
+    <Spinner
+        android:id="@+id/sp_subscription_id"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
+        android:layout_height="48dp"
         android:layout_marginTop="4dp"
-        android:text="@string/filter_dialog_subtitle"
-        android:textAlignment="viewStart"
-        android:textColor="@color/color_secondary"
-        android:textSize="13sp" />
+        android:layout_marginBottom="12dp" />
 
-    <ScrollView
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:overScrollMode="never"
-        android:scrollbars="none">
+        android:hint="@string/msg_enter_keywords">
 
-        <LinearLayout
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_keyword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="4dp">
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="16dp"
-                android:letterSpacing="0.08"
-                android:text="@string/filter_dialog_subscription"
-                android:textAllCaps="false"
-                android:textColor="@color/color_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/boxGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_dns_log_strip"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="10dp">
-
-                <TextView
-                    android:id="@+id/tvGroupName"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:paddingHorizontal="4dp"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    tools:text="@string/filter_dialog_all_subscriptions" />
-
-                <TextView
-                    android:id="@+id/tvGroupCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textColor="@color/color_secondary"
-                    android:textSize="12sp"
-                    tools:text="@string/filter_dialog_count" />
-
-                <ImageView
-                    android:id="@+id/ivGroupChevron"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginStart="8dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/color_secondary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/warp_remark"
-                    android:textAllCaps="false"
-                    android:textColor="@color/color_secondary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:text="@string/filter_dialog_optional"
-                    android:textColor="@color/color_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/boxKeyword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_dns_log_strip"
-                android:padding="10dp">
-
-                <com.v2ray.ang.util.SafeAppCompatEditText
-                    android:id="@+id/et_keyword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@null"
-                    android:hint="@string/filter_dialog_hint"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:paddingHorizontal="4dp"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/color_secondary"
-                    android:textSize="14sp"
-                    tools:ignore="LabelFor" />
-            </FrameLayout>
-        </LinearLayout>
-    </ScrollView>
 </LinearLayout>

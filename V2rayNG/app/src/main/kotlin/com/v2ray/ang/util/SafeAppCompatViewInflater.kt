@@ -2,37 +2,19 @@ package com.v2ray.ang.util
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.appcompat.app.AppCompatViewInflater
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatMultiAutoCompleteTextView
 import androidx.appcompat.widget.AppCompatTextView
+import com.google.android.material.theme.MaterialComponentsViewInflater
 
 /**
- * Custom AppCompat view inflater that replaces every inflated text widget
+ * Custom MaterialComponents view inflater that replaces every inflated text widget
  * (TextView / EditText / AutoCompleteTextView / MultiAutoCompleteTextView) with a
- * "safe" subclass that swallows the AOSP platform bug:
- *
- *     java.lang.IllegalStateException: Drag shadow dimensions must be positive
- *         at android.view.View.startDragAndDrop(View.java)
- *         at android.widget.Editor.startDragAndDrop(Editor.java)
- *         at android.widget.Editor.performLongClick(Editor.java)
- *
- * Thrown when the user long-presses a selectable/editable text and Android tries to
- * start a drag-to-move of the selection, but the drag-shadow bitmap computes to a
- * non-positive size (seen e.g. on Android 10/11). `View.startDragAndDrop()` is final
- * and cannot be overridden, so we intercept one frame up at `performLongClick()`,
- * which the framework always funnels the long-press through.
- *
- * Wired app-wide via the theme attribute (see styles.xml), so no per-activity or
- * per-widget changes are needed:
- *
- *     <item name="viewInflaterClass">com.v2ray.ang.util.SafeAppCompatViewInflater</item>
- *
- * Everything else (AppCompat tinting, default styles, selection/copy toolbar) is
- * inherited unchanged — only the buggy drag gesture is suppressed.
+ * "safe" subclass that swallows the AOSP drag-shadow platform bug while preserving
+ * full Material 3 widget inflation (MaterialButton, MaterialCardView, etc.).
  */
-class SafeAppCompatViewInflater : AppCompatViewInflater() {
+class SafeAppCompatViewInflater : MaterialComponentsViewInflater() {
 
     override fun createTextView(context: Context, attrs: AttributeSet?): AppCompatTextView =
         SafeAppCompatTextView(context, attrs)

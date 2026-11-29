@@ -199,12 +199,9 @@ class ServerActivity : BaseActivity() {
             EConfigType.CUSTOM -> return
             EConfigType.SHADOWSOCKS -> setContentView(R.layout.activity_server_shadowsocks)
             EConfigType.SOCKS -> setContentView(R.layout.activity_server_socks)
-            EConfigType.HTTP -> setContentView(R.layout.activity_server_socks)
             EConfigType.VLESS -> setContentView(R.layout.activity_server_vless)
-            EConfigType.MVLESS -> setContentView(R.layout.activity_server_mvless)
             EConfigType.TROJAN -> setContentView(R.layout.activity_server_trojan)
             EConfigType.WIREGUARD -> setContentView(R.layout.activity_server_wireguard)
-            EConfigType.HYSTERIA2 -> setContentView(R.layout.activity_server_hysteria2)
         }
         sp_network?.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(
@@ -369,10 +366,10 @@ class ServerActivity : BaseActivity() {
         et_id.text = Utils.getEditable(outbound.getPassword().orEmpty())
         et_alterId?.text =
             Utils.getEditable(outbound.settings?.vnext?.get(0)?.users?.get(0)?.alterId.toString())
-        if (config.configType == EConfigType.SOCKS || config.configType == EConfigType.HTTP) {
+        if (config.configType == EConfigType.SOCKS) {
             et_security?.text =
                 Utils.getEditable(outbound.settings?.servers?.get(0)?.users?.get(0)?.user.orEmpty())
-        } else if (config.configType == EConfigType.VLESS || config.configType == EConfigType.MVLESS) {
+        } else if (config.configType == EConfigType.VLESS) {
             et_security?.text = Utils.getEditable(outbound.getSecurityEncryption().orEmpty())
             val flow = Utils.arrayFind(
                 flows,
@@ -437,21 +434,16 @@ class ServerActivity : BaseActivity() {
 
             if (outbound.settings?.wpayloadsize == null) {
                 et_wpayloadsize?.text = Utils.getEditable(WIREGUARD_wpayloadsize)
+            if (outbound.settings?.wpayloadsize == null) {
+                et_wpayloadsize?.text = Utils.getEditable(WIREGUARD_wpayloadsize)
             } else {
                 et_wpayloadsize?.text = Utils.getEditable(outbound.settings?.wpayloadsize.orEmpty())
             }
-
-        }else if (config.configType == EConfigType.HYSTERIA2) {
-            et_obfs_password?.text = Utils.getEditable(outbound.settings?.obfsPassword.orEmpty())
-            et_port_hop?.text = Utils.getEditable(outbound.settings?.portHopping.orEmpty())
-            et_port_hop_interval?.text = Utils.getEditable(outbound.settings?.portHoppingInterval.orEmpty())
-            et_pinsha256?.text = Utils.getEditable(outbound.settings?.pinSHA256.orEmpty())
         }
 
 
         // ------------------fragment & mux-------------
         if (config.configType == EConfigType.VLESS ||
-            config.configType == EConfigType.MVLESS ||
             config.configType == EConfigType.TROJAN ||
             config.configType == EConfigType.VMESS) {
 
@@ -610,20 +602,17 @@ class ServerActivity : BaseActivity() {
 
         val config = MmkvManager.decodeServerConfig(editGuid) ?: ServerConfig.create(createConfigType)
 
-        if (config.configType != EConfigType.HYSTERIA2) {
-            if ( (port <= 0) || (port >= 65536) ) {
-                toast(R.string.server_lab_port)
-                return false
-            }
+        if ( (port <= 0) || (port >= 65536) ) {
+            toast(R.string.server_lab_port)
+            return false
         }
 
         port = Utils.validate_port(port)
 
 
-        if (config.configType != EConfigType.SOCKS && config.configType != EConfigType.HTTP && TextUtils.isEmpty(et_id.text.toString())) {
+        if (config.configType != EConfigType.SOCKS && TextUtils.isEmpty(et_id.text.toString())) {
             if (config.configType == EConfigType.TROJAN
-                || config.configType == EConfigType.SHADOWSOCKS
-                || config.configType == EConfigType.HYSTERIA2 ) {
+                || config.configType == EConfigType.SHADOWSOCKS) {
                 toast(R.string.server_lab_id3)
             } else {
                 toast(R.string.server_lab_id)
@@ -663,15 +652,7 @@ class ServerActivity : BaseActivity() {
             config.subscriptionId = subscriptionId!!
         }
 
-        if (config.configType == EConfigType.HYSTERIA2) {
-            config.outboundBean?.settings?.obfsPassword = et_obfs_password?.text?.toString()
-            config.outboundBean?.settings?.portHopping = et_port_hop?.text?.toString()
-            config.outboundBean?.settings?.portHoppingInterval = et_port_hop_interval?.text?.toString()
-            config.outboundBean?.settings?.pinSHA256 = et_pinsha256?.text?.toString()
-        }
-
-
-        if (config.configType == EConfigType.VLESS || config.configType == EConfigType.MVLESS ||
+        if (config.configType == EConfigType.VLESS ||
                 config.configType == EConfigType.TROJAN || config.configType == EConfigType.VMESS) {
 
 
@@ -743,7 +724,7 @@ class ServerActivity : BaseActivity() {
                     toast("concurrency must > 0")
                     return false
                 }
-                if( (config.configType==EConfigType.VLESS) || (config.configType==EConfigType.MVLESS) ) {
+                if(config.configType == EConfigType.VLESS) {
                     if(config.outboundBean?.settings?.vnext?.get(0)?.users?.get(0)?.flow?.isNotEmpty() == true) {
                         toast("mux and flow cant be set at the same time")
                         return false
@@ -771,7 +752,7 @@ class ServerActivity : BaseActivity() {
         if (config.configType == EConfigType.VMESS) {
             vnext.users[0].alterId = Utils.parseInt(et_alterId?.text.toString())
             vnext.users[0].security = securitys[sp_security?.selectedItemPosition ?: 0]
-        } else if (config.configType == EConfigType.VLESS || config.configType == EConfigType.MVLESS) {
+        } else if (config.configType == EConfigType.VLESS) {
             vnext.users[0].encryption = et_security?.text.toString().trim()
             vnext.users[0].flow = flows[sp_flow?.selectedItemPosition ?: 0]
         }
@@ -787,7 +768,7 @@ class ServerActivity : BaseActivity() {
         if (config.configType == EConfigType.SHADOWSOCKS) {
             server.password = et_id.text.toString().trim()
             server.method = shadowsocksSecuritys[sp_security?.selectedItemPosition ?: 0]
-        } else if (config.configType == EConfigType.SOCKS || config.configType == EConfigType.HTTP) {
+        } else if (config.configType == EConfigType.SOCKS) {
             if (TextUtils.isEmpty(et_security?.text) && TextUtils.isEmpty(et_id.text)) {
                 server.users = null
             } else {
@@ -797,7 +778,7 @@ class ServerActivity : BaseActivity() {
                 socksUsersBean.pass = et_id.text.toString().trim()
                 server.users = listOf(socksUsersBean)
             }
-        } else if (config.configType == EConfigType.TROJAN || config.configType == EConfigType.HYSTERIA2) {
+        } else if (config.configType == EConfigType.TROJAN) {
             server.password = et_id.text.toString().trim()
         }
     }

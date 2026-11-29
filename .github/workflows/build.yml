@@ -1,0 +1,69 @@
+name: Cloud Build MahsaNG M3
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Download latest AndroidLibXrayLite (Xray-core)
+        run: |
+          set -euo pipefail
+          RELEASE_JSON=$(curl -fsSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest)
+          XRAY_LIB_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
+          AAR_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name=="libv2ray.aar") | .browser_download_url')
+          echo "Downloading libv2ray.aar ($XRAY_LIB_TAG) from $AAR_URL"
+          mkdir -p V2rayNG/app/libs
+          curl -fsSL -L -o V2rayNG/app/libs/libv2ray.aar "$AAR_URL"
+          test -s V2rayNG/app/libs/libv2ray.aar
+          ls -lh V2rayNG/app/libs/libv2ray.aar
+
+      - name: Download latest GeoIP and GeoSite assets
+        run: |
+          set -euo pipefail
+          mkdir -p V2rayNG/app/src/main/assets
+          curl -fsSL -L -o V2rayNG/app/src/main/assets/geoip.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geoip.dat
+          curl -fsSL -L -o V2rayNG/app/src/main/assets/geosite.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
+          ls -lh V2rayNG/app/src/main/assets/geo*.dat
+
+      - name: Prepare signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+            echo "KEYSTORE_PATH=/tmp/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build release APKs
+        working-directory: V2rayNG
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleProdRelease --stacktrace
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahsang-m3-apks
+          path: V2rayNG/app/build/outputs/apk/prod/release/*.apk
+          if-no-files-found: error

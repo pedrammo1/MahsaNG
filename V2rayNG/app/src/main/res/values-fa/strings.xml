@@ -307,4 +307,28 @@
     <string name="warning_mux_on">لطفا mux را خاموش کنید\nاکثر کانفیگا با mux کار نمی کنند</string>
     <string name="warning_warp_on">دقت کنید warp روشن است.\nاگر مشکلی دارید، آن را خاموش کنید</string>
 
+    <string name="connection_test_ping">تست پینگ</string>
+    <string name="update_available_banner">نسخه جدید هسته Xray آماده است — برای نصب ضربه بزنید</string>
+    <string name="nav_header_subtitle">طراحی Material 3 • آپدیت خودکار هسته Xray</string>
+    <string name="title_core_update">آپدیت هسته Xray و برنامه</string>
+    <string name="core_update_current_title">نسخه فعلی</string>
+    <string name="core_update_app_version">برنامه: v%1$s (%2$s)</string>
+    <string name="core_update_auto_check_title">بررسی خودکار آپدیت هسته Xray</string>
+    <string name="core_update_auto_check_summary">بررسی خودکار GitHub Releases برای نسخه‌های جدید Xray</string>
+    <string name="core_update_check_btn">بررسی نسخه جدید</string>
+    <string name="core_update_install_btn">دانلود و نصب آپدیت</string>
+    <string name="core_update_checking">در حال بررسی GitHub Releases…</string>
+    <string name="core_update_up_to_date">شما از آخرین نسخه (%1$s) استفاده می‌کنید</string>
+    <string name="core_update_found">نسخه جدید موجود است: %1$s</string>
+    <string name="core_update_check_failed">بررسی آپدیت ناموفق بود. در صورت فیلتر بودن، ابتدا VPN را وصل کنید.</string>
+    <string name="core_update_downloading">در حال دانلود آپدیت… %1$d%%</string>
+    <string name="core_update_ready_install">دانلود کامل شد! در حال باز کردن نصاب…</string>
+    <string name="core_update_download_failed">دانلود ناموفق بود: %1$s</string>
+    <string name="core_update_no_apk">فایل APK سازگار در این نسخه یافت نشد</string>
+    <string name="core_update_geo_title">قوانین مسیریابی (GeoIP و GeoSite)</string>
+    <string name="core_update_geo_summary">به‌روزرسانی geoip.dat و geosite.dat بدون نیاز به نصب مجدد برنامه</string>
+    <string name="core_update_geo_btn">آپدیت GeoIP و GeoSite</string>
+    <string name="core_update_geo_success">فایل‌های Geo با موفقیت به‌روزرسانی شدند</string>
+    <string name="core_update_geo_failed">به‌روزرسانی فایل‌های Geo ناموفق بود</string>
+
 </resources>

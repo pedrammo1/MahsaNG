@@ -7,7 +7,7 @@ import android.net.VpnService
 import androidx.recyclerview.widget.LinearLayoutManager
 import android.view.Menu
 import android.view.MenuItem
-import com.tbruyelle.rxpermissions.RxPermissions
+import android.view.View
 import com.v2ray.ang.R
 import android.os.Bundle
 import android.text.TextUtils
@@ -40,7 +40,6 @@ import com.v2ray.ang.service.V2RayServiceManager
 import com.v2ray.ang.util.*
 import com.v2ray.ang.viewmodel.MainViewModel
 import kotlinx.coroutines.*
-import me.drakeet.support.toast.ToastCompat
 import java.io.File
 import java.io.FileOutputStream
 
@@ -55,6 +54,25 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
             startV2Ray()
         }
     }
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                toast(R.string.toast_permission_denied)
+            }
+        }
+    private var pendingScanForConfig = true
+    private val requestCameraPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                if (pendingScanForConfig) {
+                    scanQRCodeForConfig.launch(Intent(this, ScannerActivity::class.java))
+                } else {
+                    scanQRCodeForUrlToCustomConfig.launch(Intent(this, ScannerActivity::class.java))
+                }
+            } else {
+                toast(R.string.toast_permission_denied)
+            }
+        }
     private var mItemTouchHelper: ItemTouchHelper? = null
     val mainViewModel: MainViewModel by viewModels()
 
@@ -84,9 +102,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
             if (mainViewModel.isRunning.value == true) {
                 setTestState(getString(R.string.connection_test_testing))
                 mainViewModel.testCurrentServerRealPing()
-            } else {
-//                tv_test_state.text = getString(R.string.connection_test_fail)
             }
+        }
+        binding.btnCoreUpdateBadge.setOnClickListener {
+            startActivity(Intent(this, CoreUpdateActivity::class.java))
         }
 
         binding.recyclerView.setHasFixedSize(true)
@@ -97,25 +116,35 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
         mItemTouchHelper = ItemTouchHelper(callback)
         mItemTouchHelper?.attachToRecyclerView(binding.recyclerView)
 
-
         val toggle = ActionBarDrawerToggle(
                 this, binding.drawerLayout, binding.toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close)
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
         binding.navView.setNavigationItemSelectedListener(this)
-        binding.version.text = "v${BuildConfig.VERSION_NAME} (${SpeedtestUtil.getLibVersion()})"
+        val coreVer = SpeedtestUtil.getLibVersion()
+        binding.tvCoreVersion.text = coreVer
+        binding.version.text = "v${BuildConfig.VERSION_NAME} ($coreVer)"
 
         setupViewModel()
         copyAssets()
         migrateLegacy()
+        checkCoreUpdateSilently()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            RxPermissions(this)
-                .request(Manifest.permission.POST_NOTIFICATIONS)
-                .subscribe {
-                    if (!it)
-                        toast(R.string.toast_permission_denied)
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun checkCoreUpdateSilently() {
+        if (!CoreUpdateManager.shouldAutoCheckNow()) return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val info = CoreUpdateManager.checkLatestRelease(this@MainActivity)
+            if (info != null && info.isNewer) {
+                withContext(Dispatchers.Main) {
+                    binding.btnCoreUpdateBadge.visibility = View.VISIBLE
+                    binding.btnCoreUpdateBadge.text = getString(R.string.core_update_found, info.tagName)
                 }
+            }
         }
     }
 
@@ -132,10 +161,12 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
             adapter.isRunning = isRunning
             if (isRunning) {
                 binding.fab.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.colorSelected))
+                binding.fab.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_onPrimary))
                 setTestState(getString(R.string.connection_connected))
                 binding.layoutTest.isFocusable = true
             } else {
                 binding.fab.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.colorUnselected))
+                binding.fab.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant))
                 setTestState(getString(R.string.connection_not_connected))
                 binding.layoutTest.isFocusable = false
             }
@@ -350,23 +381,8 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
      * import config from qrcode
      */
     fun importQRcode(forConfig: Boolean): Boolean {
-//        try {
-//            startActivityForResult(Intent("com.google.zxing.client.android.SCAN")
-//                    .addCategory(Intent.CATEGORY_DEFAULT)
-//                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP), requestCode)
-//        } catch (e: Exception) {
-        RxPermissions(this)
-                .request(Manifest.permission.CAMERA)
-                .subscribe {
-                    if (it)
-                        if (forConfig)
-                            scanQRCodeForConfig.launch(Intent(this, ScannerActivity::class.java))
-                        else
-                            scanQRCodeForUrlToCustomConfig.launch(Intent(this, ScannerActivity::class.java))
-                    else
-                        toast(R.string.toast_permission_denied)
-                }
-//        }
+        pendingScanForConfig = forConfig
+        requestCameraPermission.launch(Manifest.permission.CAMERA)
         return true
     }
 
@@ -558,25 +574,14 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
      * read content from uri
      */
     private fun readContentFromUri(uri: Uri) {
-        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_IMAGES
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
+        try {
+            contentResolver.openInputStream(uri).use { input ->
+                importCustomizeConfig(input?.bufferedReader()?.readText())
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            toast(R.string.toast_failure)
         }
-        RxPermissions(this)
-                .request(permission)
-                .subscribe {
-                    if (it) {
-                        try {
-                            contentResolver.openInputStream(uri).use { input ->
-                                importCustomizeConfig(input?.bufferedReader()?.readText())
-                            }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    } else
-                        toast(R.string.toast_permission_denied)
-                }
     }
 
     /**
@@ -593,7 +598,7 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
             toast(R.string.toast_success)
             //adapter.notifyItemInserted(mainViewModel.serverList.lastIndex)
         } catch (e: Exception) {
-            ToastCompat.makeText(this, "${getString(R.string.toast_malformed_josn)} ${e.cause?.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "${getString(R.string.toast_malformed_josn)} ${e.cause?.message}", Toast.LENGTH_LONG).show()
             e.printStackTrace()
             return
         }
@@ -622,7 +627,7 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
 
 
     fun showCircle() {
-        binding.fabProgressCircle.show()
+        binding.fabProgress.visibility = View.VISIBLE
     }
 
     fun hideCircle() {
@@ -631,9 +636,7 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe {
                         try {
-                            if (binding.fabProgressCircle.isShown) {
-                                binding.fabProgressCircle.hide()
-                            }
+                            binding.fabProgress.visibility = View.GONE
                         } catch (e: Exception) {
                             Log.w(ANG_PACKAGE, e)
                         }
@@ -654,11 +657,15 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
-        // Handle navigation view item clicks here.
         when (item.itemId) {
-            //R.id.server_profile -> activityClass = MainActivity::class.java
+            R.id.core_update -> {
+                startActivity(Intent(this, CoreUpdateActivity::class.java))
+            }
             R.id.sub_setting -> {
                 startActivity(Intent(this, SubSettingActivity::class.java))
+            }
+            R.id.routing_setting -> {
+                startActivity(Intent(this, RoutingSettingsActivity::class.java))
             }
             R.id.settings -> {
                 startActivity(Intent(this, SettingsActivity::class.java)
@@ -666,12 +673,6 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
             }
             R.id.user_asset_setting -> {
                 startActivity(Intent(this, UserAssetActivity::class.java))
-            }
-            R.id.feedback -> {
-                Utils.openUri(this, AppConfig.v2rayNGIssues)
-            }
-            R.id.promotion -> {
-                Utils.openUri(this, "${Utils.decode(AppConfig.promotionUrl)}?t=${System.currentTimeMillis()}")
             }
             R.id.logcat -> {
                 startActivity(Intent(this, LogcatActivity::class.java))
