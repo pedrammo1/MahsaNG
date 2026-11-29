@@ -82,6 +82,13 @@ data class V2rayConfig(
         val sendThrough: String? = null,
         var mux: MuxBean? = MuxBean(false)
     ) {
+        fun populateMux(stat: String, concr: Int = 8) {
+            mux = when (stat) {
+                "ON" -> MuxBean(enabled = true, concurrency = concr, status = "ON")
+                "OFF" -> MuxBean(enabled = false, concurrency = concr, status = "OFF")
+                else -> MuxBean(enabled = false, status = "")
+            }
+        }
 
         data class OutSettingsBean(
             var vnext: List<VnextBean>? = null,
@@ -106,7 +113,31 @@ data class V2rayConfig(
             var reserved: List<Int>? = null,
             var mtu: Int? = null,
             var obfsPassword: String? = null,
+            var wnoise: String? = null,
+            var wnoisecount: String? = null,
+            var wnoisedelay: String? = null,
+            var wpayloadsize: String? = null,
         ) {
+            fun populateFragment(
+                packets: String? = null,
+                length: String? = null,
+                interval: String? = null,
+                fakehost_domain: String? = null
+            ) {
+                val st = when (packets) {
+                    null, "" -> "OFF"
+                    "tlshello" -> "ON for TLS"
+                    "fakehost" -> "ON for non-TLS"
+                    else -> "ON for generic"
+                }
+                fragment = FragmentBean(
+                    packets = packets,
+                    length = length,
+                    interval = interval,
+                    status = st,
+                    host1_domain = fakehost_domain
+                )
+            }
 
             data class VnextBean(
                 var address: String = "",
@@ -127,7 +158,9 @@ data class V2rayConfig(
             data class FragmentBean(
                 var packets: String? = null,
                 var length: String? = null,
-                var interval: String? = null
+                var interval: String? = null,
+                var status: String? = null,
+                var host1_domain: String? = null
             )
 
             data class NoiseBean(
@@ -159,7 +192,9 @@ data class V2rayConfig(
 
             data class WireGuardBean(
                 var publicKey: String = "",
-                var endpoint: String = ""
+                var preSharedKey: String = "",
+                var endpoint: String = "",
+                var keepAlive: Int? = null
             )
         }
 
@@ -276,7 +311,10 @@ data class V2rayConfig(
                 val show: Boolean = false,
                 var publicKey: String? = null,
                 var shortId: String? = null,
-                var spiderX: String? = null
+                var spiderX: String? = null,
+                var echConfigList: String? = null,
+                var echServerKeys: String? = null,
+                var echForceQuery: String? = null
             )
 
             data class QuicSettingBean(
@@ -401,7 +439,8 @@ data class V2rayConfig(
 
             fun populateTlsSettings(
                 streamSecurity: String, allowInsecure: Boolean, sni: String, fingerprint: String?, alpns: String?,
-                publicKey: String?, shortId: String?, spiderX: String?
+                publicKey: String?, shortId: String?, spiderX: String?,
+                echConfigList: String? = null, echServerKeys: String? = null, echForceQuery: String? = null
             ) {
                 security = streamSecurity
                 val tlsSetting = TlsSettingsBean(
@@ -411,7 +450,10 @@ data class V2rayConfig(
                     alpn = if (alpns.isNullOrEmpty()) null else alpns.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                     publicKey = publicKey,
                     shortId = shortId,
-                    spiderX = spiderX
+                    spiderX = spiderX,
+                    echConfigList = echConfigList,
+                    echServerKeys = echServerKeys,
+                    echForceQuery = echForceQuery
                 )
                 if (security == TLS) {
                     tlsSettings = tlsSetting
@@ -428,6 +470,7 @@ data class V2rayConfig(
             var concurrency: Int = 8,
             var xudpConcurrency: Int = 8,
             var xudpProxyUDP443: String = "",
+            var status: String? = null
         )
 
         fun getServerAddress(): String? {

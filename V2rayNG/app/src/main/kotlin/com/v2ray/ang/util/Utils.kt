@@ -382,7 +382,8 @@ object Utils {
         }
     }
 
-    fun getIpv6Address(address: String): String {
+    fun getIpv6Address(address: String?): String {
+        if (address.isNullOrEmpty()) return ""
         return if (isIpv6Address(address) && !address.contains('[') && !address.contains(']')) {
             String.format("[%s]", address)
         } else {
@@ -507,6 +508,14 @@ object Utils {
         }
     }
 
+
+    fun validate_port(port: Int): Int {
+        return port.coerceIn(1, 65535)
+    }
+
+    fun fragment_param_check(input: String): Boolean {
+        return check_integer_or_range(input, 1, 10000)
+    }
 
     fun check_integer_or_range(input: String , low: Int , high: Int):Boolean {
         try {

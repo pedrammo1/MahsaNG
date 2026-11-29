@@ -138,10 +138,10 @@ class ServerActivity : BaseActivity() {
     private val container_short_id: LinearLayout? by lazy { findViewById(R.id.l7) }
     private val et_spider_x: EditText? by lazy { findViewById(R.id.et_spider_x) }
 
-    private val container_ech: LinearLayout? by lazy { findViewById(R.id.l_ech) }
-    private val et_echConfigList: EditText? by lazy { findViewById(R.id.et_echConfigList) }
-    private val et_echServerKeys: EditText? by lazy { findViewById(R.id.et_echServerKeys) }
-    private val et_echForceQuery: EditText? by lazy { findViewById(R.id.et_echForceQuery) }
+    private val container_ech: LinearLayout? = null
+    private val et_echConfigList: EditText? = null
+    private val et_echServerKeys: EditText? = null
+    private val et_echForceQuery: EditText? = null
 
     private val sp_frag_array: Spinner? by lazy { findViewById(R.id.sp_frag_array) }
     private val sp_mux_array: Spinner? by lazy { findViewById(R.id.sp_mux_array) }
@@ -172,10 +172,10 @@ class ServerActivity : BaseActivity() {
     private val et_wnoisedelay: EditText? by lazy { findViewById(R.id.et_wnoisedelay) }
     private val et_wpayloadsize: EditText? by lazy { findViewById(R.id.et_wpayloadsize) }
 
-    private val et_obfs_password: EditText? by lazy { findViewById(R.id.et_obfs_password) }
-    private val et_port_hop: EditText? by lazy { findViewById(R.id.et_port_hop) }
-    private val et_port_hop_interval: EditText? by lazy { findViewById(R.id.et_port_hop_interval) }
-    private val et_pinsha256: EditText? by lazy { findViewById(R.id.et_pinsha256) }
+    private val et_obfs_password: EditText? = null
+    private val et_port_hop: EditText? = null
+    private val et_port_hop_interval: EditText? = null
+    private val et_pinsha256: EditText? = null
     private val et_extra: EditText? by lazy { findViewById(R.id.et_extra) }
     private val layout_extra: LinearLayout? by lazy { findViewById(R.id.layout_extra) }
 
@@ -432,8 +432,6 @@ class ServerActivity : BaseActivity() {
                 et_wnoisedelay?.text = Utils.getEditable(outbound.settings?.wnoisedelay.orEmpty())
             }
 
-            if (outbound.settings?.wpayloadsize == null) {
-                et_wpayloadsize?.text = Utils.getEditable(WIREGUARD_wpayloadsize)
             if (outbound.settings?.wpayloadsize == null) {
                 et_wpayloadsize?.text = Utils.getEditable(WIREGUARD_wpayloadsize)
             } else {
